@@ -21,7 +21,9 @@ exports.handler = async function(event) {
     if (provider === 'gemini') {
       const geminiKey = process.env.GEMINI_API_KEY;
       const targetGemini = model || 'gemini-2.5-flash';
-      const url = 'https://' + 'generativelanguage.' + 'googleapis.com' + targetGemini + ':generateContent';
+      const host = 'generativelanguage.' + 'googleapis.com';
+      const path = '/v1beta/models/' + targetGemini + ':generateContent';
+      const url = 'https://' + host + path;
 
       const contents = [];
       for (let i = 0; i < (messages || []).length; i++) {
@@ -73,7 +75,8 @@ exports.handler = async function(event) {
     }
 
     const orKey = process.env.OPENROUTER_API_KEY;
-    const orUrl = 'https://' + 'openrouter.ai' + '/api/v1/chat/completions';
+    const orHost = 'openrouter.ai';
+    const orUrl = 'https://' + orHost + '/api/v1/chat/completions';
 
     const orMessages = [{ role: 'system', content: systemPrompt || 'Ты AliansariGPT.' }];
     for (let i = 0; i < (messages || []).length; i++) {
