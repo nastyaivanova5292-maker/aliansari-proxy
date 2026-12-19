@@ -1,23 +1,27 @@
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+exports.handler = async function(event) {
+  const headers = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Content-Type': 'application/json'
+  };
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+  if (event.httpMethod === 'OPTIONS') {
+    return { statusCode: 200, headers: headers, body: '' };
   }
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: { message: 'Only POST allowed' } });
+  if (event.httpMethod !== 'POST') {
+    return { statusCode: 405, headers: headers, body: JSON.stringify({ error: { message: 'Only POST allowed' } }) };
   }
 
   try {
-    const { provider, model, messages, image, systemPrompt } = req.body || {};
+    const body = JSON.parse(event.body || '{}');
+    const { provider, model, messages, image, systemPrompt } = body;
 
     if (provider === 'gemini') {
       const geminiKey = process.env.GEMINI_API_KEY;
       const targetGemini = model || 'gemini-2.5-flash';
-      const url = 'https://' + 'googleapis.com' + '/v1beta/models/' + targetGemini + ':generateContent';
+      const url = 'https://' + 'generativelanguage.' + 'googleapis.com' + targetGemini + ':generateContent';
 
       const contents = [];
       for (let i = 0; i < (messages || []).length; i++) {
@@ -60,12 +64,12 @@ export default async function handler(req, res) {
       const gData = await gRes.json();
       if (!gRes.ok) {
         const errMsg = (gData.error && gData.error.message) ? gData.error.message : ('Gemini HTTP ' + gRes.status);
-        return res.status(gRes.status).json({ error: { message: errMsg } });
+        return { statusCode: gRes.status, headers: headers, body: JSON.stringify({ error: { message: errMsg } }) };
       }
 
       const candidateParts = gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts;
       const replyText = candidateParts ? candidateParts.map(p => p.text || '').join('') : '';
-      return res.status(200).json({ reply: replyText });
+      return { statusCode: 200, headers: headers, body: JSON.stringify({ reply: replyText }) };
     }
 
     const orKey = process.env.OPENROUTER_API_KEY;
@@ -104,13 +108,14 @@ export default async function handler(req, res) {
     const orData = await orRes.json();
     if (!orRes.ok) {
       const errMsg = (orData.error && orData.error.message) ? orData.error.message : ('OpenRouter HTTP ' + orRes.status);
-      return res.status(orRes.status).json({ error: { message: errMsg } });
+      return { statusCode: orRes.status, headers: headers, body: JSON.stringify({ error: { message: errMsg } }) };
     }
 
     const replyText = orData.choices && orData.choices[0] && orData.choices[0].message && orData.choices[0].message.content;
-    return res.status(200).json({ reply: replyText || '' });
+    return { statusCode: 200, headers: headers, body: JSON.stringify({ reply: replyText || '' }) };
 
   } catch (error) {
-    return res.status(500).json({ error: { message: error.message || 'Server error' } });
+    return { statusCode: 500, headers: headers, body: JSON.stringify({ error: { message: error.message || 'Server error' } }) };
   }
-}
+};
+
