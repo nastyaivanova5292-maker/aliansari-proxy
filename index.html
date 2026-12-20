@@ -405,25 +405,18 @@
     </div>
 
     <div class="model-dropdown" id="model-dropdown">
-      <div class="model-option selected" onclick="selectModel('gemini', 'gemini-2.5-flash', 'Авто', this)">
+      <div class="model-option selected" onclick="selectModel('gemini', 'gemini-3.5-flash-lite', 'Авто', this)">
         <div class="opt-icon">✓</div>
         <div class="opt-info">
           <div class="opt-title">Авто</div>
           <div class="opt-desc">Умный выбор (Поиск Google + Фото)</div>
         </div>
       </div>
-      <div class="model-option" onclick="selectModel('gemini', 'gemini-2.5-flash', 'Gemini Flash', this)">
+      <div class="model-option" onclick="selectModel('gemini', 'gemini-3.5-flash-lite', 'Gemini Flash', this)">
         <div class="opt-icon">✦</div>
         <div class="opt-info">
-          <div class="opt-title">Gemini 2.5 Flash</div>
+          <div class="opt-title">Gemini 3.5 Flash Lite</div>
           <div class="opt-desc">Быстрый поиск и анализ фото</div>
-        </div>
-      </div>
-      <div class="model-option" onclick="selectModel('gemini', 'gemini-2.5-pro', 'Gemini Pro', this)">
-        <div class="opt-icon">◈</div>
-        <div class="opt-info">
-          <div class="opt-title">Gemini 2.5 Pro</div>
-          <div class="opt-desc">Сложные задачи и глубокий разбор</div>
         </div>
       </div>
       <div class="model-option" onclick="selectModel('openrouter', 'meta-llama/llama-3.3-70b-instruct:free', 'Llama 3.3', this)">
@@ -440,11 +433,11 @@
           <div class="opt-desc">Программирование, код и сайты</div>
         </div>
       </div>
-      <div class="model-option" onclick="selectModel('openrouter', 'deepseek/deepseek-r1:free', 'DeepSeek', this)">
+      <div class="model-option" onclick="selectModel('openrouter', 'openrouter/free', 'Free Mix', this)">
         <div class="opt-icon">★</div>
         <div class="opt-info">
-          <div class="opt-title">DeepSeek R1</div>
-          <div class="opt-desc">Логика, математика и рассуждения</div>
+          <div class="opt-title">OpenRouter Free Mix</div>
+          <div class="opt-desc">Автовыбор свободной модели</div>
         </div>
       </div>
     </div>
@@ -494,7 +487,7 @@
     const previewImg = document.getElementById('preview-img');
 
     let selectedProvider = 'gemini';
-    let selectedModel = 'gemini-2.5-flash';
+    let selectedModel = 'gemini-3.5-flash-lite';
     let attachedImage = null;
     let chatHistory = new Array();
 
@@ -790,16 +783,16 @@
         let answer = '';
         if (image) {
           try {
-            answer = await callProxy('gemini', 'gemini-2.5-flash', chatHistory, image, systemPrompt);
+            answer = await callProxy('gemini', 'gemini-3.5-flash-lite', chatHistory, image, systemPrompt);
           } catch (eImg) {
-            answer = await callProxy('openrouter', 'google/gemma-3-27b-it:free', chatHistory, image, systemPrompt);
+            answer = await callProxy('openrouter', 'openrouter/free', chatHistory, image, systemPrompt);
           }
         } else {
           try {
             answer = await callProxy(selectedProvider, selectedModel, chatHistory, null, systemPrompt);
           } catch (eTxt) {
             const fallbackProvider = selectedProvider === 'gemini' ? 'openrouter' : 'gemini';
-            const fallbackModel = selectedProvider === 'gemini' ? 'openrouter/free' : 'gemini-2.5-flash';
+            const fallbackModel = selectedProvider === 'gemini' ? 'meta-llama/llama-3.3-70b-instruct:free' : 'gemini-3.5-flash-lite';
             answer = await callProxy(fallbackProvider, fallbackModel, chatHistory, null, systemPrompt);
           }
         }
@@ -827,3 +820,4 @@
   </script>
 </body>
 </html>
+
