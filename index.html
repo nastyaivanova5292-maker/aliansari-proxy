@@ -409,7 +409,7 @@
         <div class="opt-icon">✓</div>
         <div class="opt-info">
           <div class="opt-title">Авто</div>
-          <div class="opt-desc">Умный выбор (Поиск Google + Фото)</div>
+          <div class="opt-desc">Умный автовыбор (Поиск + Фото)</div>
         </div>
       </div>
       <div class="model-option" onclick="selectModel('gemini', 'gemini-3.5-flash-lite', 'Gemini Flash', this)">
@@ -417,6 +417,20 @@
         <div class="opt-info">
           <div class="opt-title">Gemini 3.5 Flash Lite</div>
           <div class="opt-desc">Быстрый поиск и анализ фото</div>
+        </div>
+      </div>
+      <div class="model-option" onclick="selectModel('gemini', 'gemini-2.5-pro', 'Gemini Pro', this)">
+        <div class="opt-icon">◈</div>
+        <div class="opt-info">
+          <div class="opt-title">Gemini Pro</div>
+          <div class="opt-desc">Сложные задачи и глубокий разбор</div>
+        </div>
+      </div>
+      <div class="model-option" onclick="selectModel('openrouter', 'deepseek/deepseek-r1:free', 'DeepSeek', this)">
+        <div class="opt-icon">★</div>
+        <div class="opt-info">
+          <div class="opt-title">DeepSeek R1</div>
+          <div class="opt-desc">Логика, математика и рассуждения</div>
         </div>
       </div>
       <div class="model-option" onclick="selectModel('openrouter', 'meta-llama/llama-3.3-70b-instruct:free', 'Llama 3.3', this)">
@@ -434,7 +448,7 @@
         </div>
       </div>
       <div class="model-option" onclick="selectModel('openrouter', 'openrouter/free', 'Free Mix', this)">
-        <div class="opt-icon">★</div>
+        <div class="opt-icon">⚡</div>
         <div class="opt-info">
           <div class="opt-title">OpenRouter Free Mix</div>
           <div class="opt-desc">Автовыбор свободной модели</div>
@@ -774,7 +788,7 @@
         'Ты AliansariGPT — умный, харизматичный и дружелюбный ИИ-помощник. ' +
         'В каждом своём ответе обязательно обращайся к пользователю словом «Масса» с живой естественной оценкой ' +
         '(например: «Масса, красавчик!», «Отличный вопрос, Масса!», «Молодец, Масса, вот разбор:», «Тут немного запутанно, Масса, но сейчас решим»). ' +
-        'Отвечай на русском языке чётко, понятно и по делу, используя поиск Google, если вопрос касается свежих фактов, погоды или новостей.';
+        'Отвечай на русском языке чётко, понятно и по делу.';
 
       try {
         chatHistory.push({ role: 'user', content: userQuery });
@@ -791,9 +805,7 @@
           try {
             answer = await callProxy(selectedProvider, selectedModel, chatHistory, null, systemPrompt);
           } catch (eTxt) {
-            const fallbackProvider = selectedProvider === 'gemini' ? 'openrouter' : 'gemini';
-            const fallbackModel = selectedProvider === 'gemini' ? 'meta-llama/llama-3.3-70b-instruct:free' : 'gemini-3.5-flash-lite';
-            answer = await callProxy(fallbackProvider, fallbackModel, chatHistory, null, systemPrompt);
+            answer = await callProxy('openrouter', 'openrouter/free', chatHistory, null, systemPrompt);
           }
         }
 
@@ -820,4 +832,6 @@
   </script>
 </body>
 </html>
+
+
 
